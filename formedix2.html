@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Formedix Medicamentos</title>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f4f4f4;
+    }
+    h1 {
+      text-align: center;
+      color: #03506f;
+    }
+    form {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+    button {
+      margin-top: 20px;
+      padding: 12px 20px;
+      background-color: #03506f;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 16px;
+    }
+    #mensagem {
+      margin-top: 20px;
+      font-size: 18px;
+      text-align: center;
+      color: green;
+      display: none;
+    }
+    .success-check {
+      font-size: 40px;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Formedix Medicamentos</h1>
+
+  <form id="formulario">
+    <label for="nome">Nome:</label>
+    <input type="text" id="nome" name="nome" required />
+
+    <label for="telefone">Telefone:</label>
+    <input type="tel" id="telefone" name="telefone" required />
+
+    <label for="endereco">Endereço:</label>
+    <input type="text" id="endereco" name="endereco" required />
+
+    <label for="dose">Escolha a dose:</label>
+    <select id="dose" name="dose" required>
+      <option value="">-- Selecione --</option>
+      <option value="Ampola 20mg - R$ 1200">Ampola 20mg - R$ 1200</option>
+      <option value="Ampola 60mg - R$ 2600">Ampola 60mg - R$ 2600</option>
+    </select>
+
+    <label for="forma_pagamento">Forma de Pagamento:</label>
+    <select id="forma_pagamento" name="forma_pagamento" required>
+      <option value="">-- Selecione --</option>
+      <option value="PIX">PIX</option>
+      <option value="Crédito">Crédito</option>
+      <option value="Dinheiro">Dinheiro</option>
+    </select>
+
+    <label for="parcelas" id="label_parcelas" style="display:none; margin-top:10px;">Parcelas:</label>
+    <select id="parcelas" name="parcelas" style="display:none;">
+      <option value="1x">1x</option>
+      <option value="2x">2x</option>
+      <option value="3x">3x</option>
+      <option value="4x">4x</option>
+      <option value="5x">5x</option>
+    </select>
+
+    <button type="submit">Enviar Pedido</button>
+  </form>
+
+  <div id="mensagem">
+    <div class="success-check">✔️</div>
+    Pedido enviado com sucesso!
+  </div>
+
+  <script>
+    emailjs.init("kMpLvHF_D-D5wRieq");
+
+    // Mostrar/ocultar parcelas
+    document.getElementById("forma_pagamento").addEventListener("change", function() {
+      const parcelas = document.getElementById("parcelas");
+      const labelParcelas = document.getElementById("label_parcelas");
+      if (this.value === "Crédito") {
+        parcelas.style.display = "block";
+        labelParcelas.style.display = "block";
+        parcelas.setAttribute("required", "required");
+      } else {
+        parcelas.style.display = "none";
+        labelParcelas.style.display = "none";
+        parcelas.removeAttribute("required");
+      }
+    });
+
+    document.getElementById("formulario").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      // Pegar valores
+      const nome = document.getElementById("nome").value.trim();
+      const telefone = document.getElementById("telefone").value.trim();
+      const endereco = document.getElementById("endereco").value.trim();
+      const dose = document.getElementById("dose").value;
+      const forma_pagamento = document.getElementById("forma_pagamento").value;
+      const parcelas = document.getElementById("parcelas").value || "N/A";
+
+      // Validação simples
+      if (!nome || !telefone || !endereco || !dose || !forma_pagamento || (forma_pagamento === "Crédito" && !parcelas)) {
+        alert("Por favor, preencha todos os campos obrigatórios.");
+        return;
+      }
+
+      // Data e pedido
+      const now = new Date();
+      const datahora = now.toLocaleString("pt-BR");
+      const pedido = Math.floor(Math.random() * 90000 + 10000);
+
+      const templateParams = {
+        nome: nome,
+        telefone: telefone,
+        endereco: endereco,
+        dose: dose,
+        forma_pagamento: forma_pagamento,
+        parcelas: parcelas,
+        datahora: datahora,
+        pedido: pedido
+      };
+
+      emailjs.send("formedixmedicamentos", "template_gog5r8t", templateParams)
+        .then(function(response) {
+          console.log("SUCCESS!", response.status, response.text);
+          document.getElementById("formulario").reset();
+          document.getElementById("mensagem").style.display = "block";
+          // Esconder parcelas após reset
+          document.getElementById("parcelas").style.display = "none";
+          document.getElementById("label_parcelas").style.display = "none";
+        }, function(error) {
+          console.log("FAILED...", error);
+          alert("Erro ao enviar. Tente novamente.");
+        });
+    });
+  </script>
+
+</body>
+</html>
